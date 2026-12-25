@@ -1304,12 +1304,20 @@ impl IDropTarget_Impl for WindowsDragDropHandler_Impl {
                     .ok()
                     .log_err();
                 let scale_factor = self.0.state.scale_factor.get();
+                let position = logical_point(
+                    cursor_position.x as f32,
+                    cursor_position.y as f32,
+                    scale_factor,
+                );
+                // rustyfiles fork: after a key press GPUI counts nothing as under the pointer until the pointer moves, and files
+                // dragged in are no such move to it. Dropped on a window last used with the keyboard, they went nowhere.
+                self.handle_drag_drop(PlatformInput::MouseMove(MouseMoveEvent {
+                    position,
+                    pressed_button: Some(MouseButton::Left),
+                    modifiers: Modifiers::default(),
+                }));
                 let input = PlatformInput::FileDrop(FileDropEvent::Entered {
-                    position: logical_point(
-                        cursor_position.x as f32,
-                        cursor_position.y as f32,
-                        scale_factor,
-                    ),
+                    position,
                     paths: ExternalPaths(paths),
                 });
                 self.handle_drag_drop(input);

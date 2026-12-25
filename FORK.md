@@ -107,6 +107,12 @@ paths differ from those of `DragEnter`, it sends `Exited` and a new `Entered` wi
 before `Submit` (GPUI keeps the first drag's paths on a second `Entered`). Drags whose paths don't
 change (Explorer) take the same path as before.
 
+## Files dropped after a key press (`src/window.rs`, 2026-12-25)
+After a key press GPUI counts nothing as under the pointer until the pointer moves (so that keyboard navigation shows no hover), and
+files dragged in from another program are no such move to it. Files dropped on a window last used with the keyboard were taken from
+the source and went nowhere. `DragEnter` now tells the window of the pointer (`MouseMove`) before `Entered`. Tried by calling a
+window's own `IDropTarget`: after a posted key press 0 of 1 files arrived before, 1 of 1 after.
+
 ## Demand-driven frames (`src/demand.rs`)
 Upstream invalidates every window on every vsync, waking the UI thread 60–240×/s even when idle.
 The fork implements GPUI core's `PlatformWindow::frame_waker` / `schedule_frame` for Windows:
